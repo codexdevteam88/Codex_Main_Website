@@ -1,0 +1,23 @@
+.env
+.env.local
+.env.production
+.env.*.local
+.env.docker
+backend/.env
+backend/.env.docker
+frontend/.env
+frontend/.env.docker
+frontend/.env.local
+!.env.docker.example
+!.env.production.example
+!.env.example
+!.env.local.example
+
+# Dependencies & build artifacts
+node_modules/
+frontend/node_modules/
+backend/vendor/
+frontend/.next/
+frontend/out/
+
+backups/

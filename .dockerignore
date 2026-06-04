@@ -1,0 +1,34 @@
+# Root dockerignore (dev + production builds)
+.git
+.gitignore
+.github
+*.md
+.env
+.env.*
+!.env.production.example
+.env.local
+node_modules
+vendor
+.idea
+.vscode
+deploy/backups
+backups
+
+backend/vendor
+backend/node_modules
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+frontend/node_modules
+frontend/.next
+frontend/.env.local
+frontend/.env.*
+
+# Production-only paths not needed in images
+docker-compose.yml
+scripts

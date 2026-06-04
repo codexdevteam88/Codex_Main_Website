@@ -1,0 +1,56 @@
+# Codex CMS — Next.js production image (standalone output)
+# Multi-stage: build → minimal Node Alpine runner
+
+# ── Stage 1: Build ───────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+ARG NEXT_PUBLIC_API_URL=https://codexdevteam.com/api
+ARG NEXT_PUBLIC_SITE_URL=https://codexdevteam.com
+ARG NEXT_PUBLIC_DEFAULT_LOCALE=en
+ARG NEXT_PUBLIC_REVALIDATE_SECONDS=60
+
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+ENV NEXT_PUBLIC_DEFAULT_LOCALE=${NEXT_PUBLIC_DEFAULT_LOCALE}
+ENV NEXT_PUBLIC_REVALIDATE_SECONDS=${NEXT_PUBLIC_REVALIDATE_SECONDS}
+ENV NODE_ENV=production
+
+COPY frontend/package.json frontend/package-lock.json* ./
+
+RUN set -eux; \
+    if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+COPY frontend/ ./
+
+RUN npm run build
+
+# ── Stage 2: Runner ──────────────────────────────────────────
+FROM node:20-alpine AS runner
+
+LABEL maintainer="Codex Development Team"
+LABEL org.opencontainers.image.title="codex-cms-frontend"
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+RUN apk add --no-cache wget \
+    && addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD wget -q --spider http://127.0.0.1:3000/ || exit 1
+
+CMD ["node", "server.js"]

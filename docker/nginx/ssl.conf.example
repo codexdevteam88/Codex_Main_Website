@@ -1,0 +1,28 @@
+# Codex CMS — HTTPS server block (Let's Encrypt via Certbot)
+# Copy to ssl.conf on the server after running deploy/init-ssl.sh:
+#   cp docker/nginx/ssl.conf.example docker/nginx/ssl.conf
+# Then uncomment the include line in production.conf and restart nginx.
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name codexdevteam.com www.codexdevteam.com;
+
+    ssl_certificate /etc/letsencrypt/live/codexdevteam.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/codexdevteam.com/privkey.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/codexdevteam.com/chain.pem;
+
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:50m;
+    ssl_session_tickets off;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+
+    client_max_body_size 64M;
+
+    include /etc/nginx/snippets/codex-proxy.conf;
+}
